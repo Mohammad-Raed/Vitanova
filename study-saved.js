@@ -31,6 +31,17 @@
     const eligible=q=>(!papers||q.kind==='past-paper')&&(!settings.lectureId||q.lectureId===settings.lectureId);
     let mode=papers?'practice':settings.mode==='mistakes'?'mistakes':'saved';
     const responses={saved:new Map(),mistakes:new Map(),practice:new Map(),review:new Map()};
+    const optionOrders=new Map();
+    function optionOrder(q, system) {
+      const immunology=(system||q.system)==='Immunology'||q.subject==='Immunology';
+      if(!immunology)return q.options.map((_,index)=>index);
+      if(!optionOrders.has(q.id)){
+        const order=q.options.map((_,index)=>index);
+        for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]];}
+        optionOrders.set(q.id,order);
+      }
+      return optionOrders.get(q.id);
+    }
     let order=[],attemptIds=[];const revealed=new Set();
     const filters={system:'all',subject:'all',lecture:settings.lectureId||'all',source:'all',batch:'all',year:'all',query:''};
     const chosenSubjects=new Set(subjects),token=String(Math.random());
@@ -125,13 +136,14 @@
       if(!items.length)list.innerHTML=`<div class="vn-saved-empty"><h3>${selected().length?'No matching questions':mode==='mistakes'?'No mistakes to redo':mode==='review'?'No unresolved questions':'No saved questions yet'}</h3><p>${papers?'Choose a subject or broaden the filters. Incorrect answers will become available in Redo Mistakes.':'Save questions in a lecture or past-paper practice to add them here.'}</p><a href="index.html#home">Browse lectures →</a></div>`;
       else list.innerHTML=items.map((q,i)=>{
         const m=meta(q),attempted=answers.has(q.id),choice=answers.get(q.id),unresolved=q.status==='review';
+        const optionOrderForQuestion=unresolved?[]:optionOrder(q,m?.system);
         return `<article class="vn-review-question" id="${esc(q.id)}" data-question-id="${esc(q.id)}"><div class="vn-review-source"><span>QUESTION ${i+1} OF ${items.length}</span><span>${esc(m?.system||q.system)} · ${esc(m?.subject||q.subject)} · ${esc(m?.lectureLabel||'Midterm Past Papers')}</span></div>${q.kind==='past-paper'?`<div class="vn-provenance">${q.provenance.map(r=>`<span class="vn-source-badge">${esc(data.sources.find(s=>s.id===r.sourceId)?.label||r.sourceId)} · Q${r.questionNumber} · p${r.page}</span>`).join('')}</div>`:''}<h3>${esc(q.question)}</h3>${labFigure(q)}
-        ${unresolved?`<p class="progress-note">Answer-only recall</p><button type="button" data-reveal="true">Show recalled answer</button>${revealed.has(q.id)?`<div class="vn-review-explanation" role="status"><strong>Recalled answer: ${esc(q.editorial.recalledAnswer)}</strong></div>`:''}<div class="vn-review-footer"><button class="vn-review-remove" type="button">${Object.hasOwn(saved,q.id)?'Remove bookmark':'Save question'}</button></div>`:`<div class="vn-review-options">${q.options.map((text,j)=>`<button type="button" class="vn-review-option${attempted?(j===q.answer?' is-correct':j===choice?' is-wrong':''):''}" data-answer="${j}" ${attempted?'disabled':''}><span class="vn-review-letter">${String.fromCharCode(65+j)}</span><span>${esc(text)}</span></button>`).join('')}</div>${attempted?`<div class="vn-review-explanation" role="status"><strong>${choice===q.answer?'✓ Correct':'Correct answer: '+String.fromCharCode(65+q.answer)+' — '+esc(q.options[q.answer])}${mode==='mistakes'&&records[q.id]?.mastered?' · Mastered':''}</strong><p>${esc(q.explanation)}</p></div>`:''}<div class="vn-review-footer"><a href="${esc(href(q))}">${q.kind==='past-paper'?'View in Past Papers ↗':'View in original lecture ↗'}</a><button class="vn-review-remove" type="button">${Object.hasOwn(saved,q.id)?'Remove bookmark':'Save question'}</button></div>`}
+        ${unresolved?`<p class="progress-note">Answer-only recall</p><button type="button" data-reveal="true">Show recalled answer</button>${revealed.has(q.id)?`<div class="vn-review-explanation" role="status"><strong>Recalled answer: ${esc(q.editorial.recalledAnswer)}</strong></div>`:''}<div class="vn-review-footer"><button class="vn-review-remove" type="button">${Object.hasOwn(saved,q.id)?'Remove bookmark':'Save question'}</button></div>`:`<div class="vn-review-options">${optionOrderForQuestion.map((j,position)=>`<button type="button" class="vn-review-option${attempted?(j===q.answer?' is-correct':j===choice?' is-wrong':''):''}" data-answer="${j}" ${attempted?'disabled':''}><span class="vn-review-letter">${String.fromCharCode(65+position)}</span><span>${esc(q.options[j])}</span></button>`).join('')}</div>${attempted?`<div class="vn-review-explanation" role="status"><strong>${choice===q.answer?'✓ Correct':'Correct answer: '+String.fromCharCode(65+optionOrderForQuestion.indexOf(q.answer))+' — '+esc(q.options[q.answer])}${mode==='mistakes'&&records[q.id]?.mastered?' · Mastered':''}</strong><p>${esc(q.explanation)}</p></div>`:''}<div class="vn-review-footer"><a href="${esc(href(q))}">${q.kind==='past-paper'?'View in Past Papers ↗':'View in original lecture ↗'}</a><button class="vn-review-remove" type="button">${Object.hasOwn(saved,q.id)?'Remove bookmark':'Save question'}</button></div>`}
         ${q.kind==='past-paper'?sourceDetails(q).replace(/<div class="vn-provenance">[\s\S]*?<\/div>/,''):''}</article>`;
       }).join('');
       if(focus){const card=[...list.querySelectorAll('.vn-review-question')].find(c=>c.dataset.questionId===focus.id)||list.querySelector('.vn-review-question');const target=focus.answer?card?.querySelector('.vn-review-explanation'):card?.querySelector('.vn-review-remove');if(target){if(focus.answer)target.tabIndex=-1;target.focus({preventScroll:true});if(papers&&focus.answer)target.scrollIntoView({block:'nearest'});}else if(list.querySelector('h3')){list.querySelector('h3').tabIndex=-1;list.querySelector('h3').focus({preventScroll:true});}}
     }
-    host.querySelector('#vn-saved-mode').addEventListener('change',e=>{mode=e.target.value;order=[];if(mode==='mistakes')capture();draw();});
+    host.querySelector('#vn-saved-mode').addEventListener('change',e=>{mode=e.target.value;order=[];optionOrders.clear();if(mode==='mistakes')capture();draw();});
     if(papers){
       host.querySelector('#vn-past-source').addEventListener('change',e=>{filters.source=e.target.value;draw();});
       for(const field of ['batch','year'])host.querySelector('#vn-past-'+field)?.addEventListener('change',e=>{filters[field]=e.target.value;draw();});
@@ -139,7 +151,7 @@
       host.querySelector('.vn-past-subjects').addEventListener('change',e=>{if(e.target.type!=='checkbox')return;e.target.checked?chosenSubjects.add(e.target.value):chosenSubjects.delete(e.target.value);draw();});
       for(const [id,all]of [['vn-past-all',true],['vn-past-none',false]])host.querySelector('#'+id).addEventListener('click',()=>{chosenSubjects.clear();host.querySelectorAll('.vn-past-subjects input').forEach(c=>{c.checked=all;if(all)chosenSubjects.add(c.value);});draw();});
     }else for(const [name,selector]of [['system','#vn-saved-system'],['subject','#vn-saved-filter'],['lecture','#vn-saved-lecture']])host.querySelector(selector).addEventListener('change',e=>{filters[name]=e.target.value;order=[];draw();});
-    host.querySelector('#vn-saved-reset').addEventListener('click',()=>{responses[mode].clear();order=[];if(mode==='mistakes')capture();draw();});
+    host.querySelector('#vn-saved-reset').addEventListener('click',()=>{responses[mode].clear();order=[];optionOrders.clear();if(mode==='mistakes')capture();draw();});
     host.querySelector('#vn-saved-remove-set')?.addEventListener('click',()=>{
       if(mode!=='saved')return;
       const matches=visible();
@@ -150,7 +162,7 @@
       matches.forEach(q=>bookmarks.set(q.id,false));
       order=[];draw();
     });
-    host.querySelector('#vn-saved-mix').addEventListener('click',()=>{order=visible().map(q=>q.id);for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]];}draw();});
+    host.querySelector('#vn-saved-mix').addEventListener('click',()=>{optionOrders.clear();order=visible().map(q=>q.id);for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]];}draw();});
     host.querySelector('#vn-saved-list').addEventListener('click',e=>{const card=e.target.closest('.vn-review-question');if(!card)return;const id=card.dataset.questionId,q=byId.get(id);if(!q)return;if(e.target.closest('[data-reveal]')){revealed.add(id);if(papers)setFilterPanel(false);draw({id,answer:true});return;}if(q.status==='review'){if(e.target.closest('.vn-review-remove')){bookmarks.set(id,!bookmarks.has(id));draw();}return;}const option=e.target.closest('[data-answer]');if(option&&!responses[mode].has(id)){const answer=Number(option.dataset.answer);responses[mode].set(id,answer);if(papers)setFilterPanel(false);mistakes.record(id,answer===q.answer,mode==='mistakes');draw({id,answer:true});}else if(e.target.closest('.vn-review-remove')){const ids=visible().map(x=>x.id),i=ids.indexOf(id);bookmarks.set(id,!bookmarks.has(id));draw({id:mode==='saved'?ids[i+1]||ids[i-1]:id});}});
     const update=()=>draw();window.addEventListener('vitanova:bookmarks-changed',update);
     const external=e=>{if(e.detail?.external||e.detail?.imported){capture();draw();}};window.addEventListener('vitanova:storage-changed',external);
