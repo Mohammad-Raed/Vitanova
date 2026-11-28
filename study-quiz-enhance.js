@@ -17,6 +17,45 @@
     button.title = saved ? 'Remove this bookmark' : 'Save this question for mixed revision';
   }
   const optionSelector = 'button.o, .qt ~ button.opt, .qcard button.opt';
+  const immunologyLecturePage = /^Immunology-Midterm-Lecture-(?:[2-9]|10|11)(?:-|\\.)/i.test(decodeURIComponent(location.pathname.split('/').pop() || ''));
+  function shuffleQuizOptions(block) {
+    if (!immunologyLecturePage || !block) return;
+    const buttons = [...block.querySelectorAll(optionSelector)];
+    if (buttons.length < 2 || buttons.some((button) => button.parentNode !== buttons[0].parentNode)) return;
+    const match = matched.get(block);
+    if (match) buttons.forEach((button, index) => {
+      if (!Object.hasOwn(button.dataset, 'vnOriginalOption')) button.dataset.vnOriginalOption = String(match.mapping[index]);
+    });
+    for (let i = buttons.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [buttons[i], buttons[j]] = [buttons[j], buttons[i]];
+    }
+    const parent = buttons[0].parentNode;
+    const marker = document.createComment('option shuffle');
+    parent.insertBefore(marker, buttons[0]);
+    const after = buttons[buttons.length - 1].nextSibling;
+    const fragment = document.createDocumentFragment();
+    buttons.forEach((button, index) => {
+      const letter = String.fromCharCode(65 + index);
+      const labelNode = button.querySelector('.l');
+      if (labelNode) labelNode.textContent = letter + (labelNode.textContent.includes('.') ? '.' : '');
+      else if (button.matches('button.o')) {
+        const prefix = button.textContent.match(/^\\s*[A-Z]([.)])\\s*/);
+        if (prefix) button.textContent = letter + prefix[1] + ' ' + button.textContent.replace(/^\\s*[A-Z][.)]\\s*/, '');
+      }
+      fragment.append(button);
+    });
+    parent.insertBefore(fragment, after);
+    marker.remove();
+    if (match) {
+      match.mapping = buttons.map((button) => Number(button.dataset.vnOriginalOption));
+      const correctIndex = match.mapping.indexOf(match.item.answer);
+      const answerLabel = block.querySelector('.ex b, .exp b');
+      if (correctIndex >= 0 && answerLabel && /^(Answer|Correct):\\s*[A-Z][.)]?\\s*$/.test(answerLabel.textContent.trim())) {
+        answerLabel.textContent = answerLabel.textContent.trim().startsWith('Answer:') ? 'Answer: ' + String.fromCharCode(65 + correctIndex) + '.' : 'Correct: ' + String.fromCharCode(65 + correctIndex) + '.';
+      }
+    }
+  }
   function enhance() {
     document.querySelectorAll('.q:not([data-vn-question-id]), .qcard:not([data-vn-question-id])').forEach((block) => {
       const heading = block.querySelector('p, .qt, .qtext'); const options = [...block.querySelectorAll(optionSelector)];
@@ -50,6 +89,7 @@
         block.append(anchor);
       }
       matched.set(block, { item, mapping });
+      shuffleQuizOptions(block);
       const button = document.createElement('button'); button.type = 'button'; button.className = 'vn-bookmark-toggle';
       label(button, bookmarks.has(item.id)); button.setAttribute('aria-label', 'Bookmark question: ' + item.question);
       button.addEventListener('click', (event) => { event.stopPropagation(); bookmarks.set(item.id, !bookmarks.has(item.id)); });
@@ -86,7 +126,16 @@
     enhance(); addControls();
     // In-place quiz resets allow a fresh attempt without counting repeat clicks.
     document.addEventListener("vitanova:question-reset", (event) => {
-      if (event.target.matches?.(".q, .qcard")) answered.delete(event.target);
+      if (event.target.matches?.(".q, .qcard")) {
+        answered.delete(event.target);
+        shuffleQuizOptions(event.target);
+      }
+    });
+    if (immunologyLecturePage) document.addEventListener('click', (event) => {
+      const button = event.target.closest('button'); if (!button) return;
+      const name = button.textContent.trim().toLowerCase();
+      if (!(button.classList.contains('r') || button.dataset.f === 'reset' || /^(reset|reset quiz|restart|redo mistakes)$/.test(name))) return;
+      setTimeout(() => document.querySelectorAll('.q[data-vn-question-id], .qcard[data-vn-question-id]').forEach(shuffleQuizOptions), 0);
     });
     // Capture before native handlers mark their question as locked, without altering their score/reset flow.
     document.addEventListener('click', (event) => {
