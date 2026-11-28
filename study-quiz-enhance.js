@@ -52,8 +52,8 @@
       const correctIndex = match.mapping.indexOf(match.item.answer);
       const answerLabel = block.querySelector('.ex b, .exp b');
       const feedback = block.querySelector('.expl .v');
-      if (correctIndex >= 0 && feedback) feedback.textContent = feedback.textContent.replace(/Correct answer: [A-Z]\\./, 'Correct answer: ' + String.fromCharCode(65 + correctIndex) + '.');
-      if (correctIndex >= 0 && answerLabel && /^(Answer|Correct):\s*[A-Z][.)]?\\s*$/.test(answerLabel.textContent.trim())) {
+      if (correctIndex >= 0 && feedback) feedback.textContent = feedback.textContent.replace(/Correct answer: [A-Z]\./, 'Correct answer: ' + String.fromCharCode(65 + correctIndex) + '.');
+      if (correctIndex >= 0 && answerLabel && /^(Answer|Correct):\s*[A-Z][.)]?\s*$/.test(answerLabel.textContent.trim())) {
         answerLabel.textContent = answerLabel.textContent.trim().startsWith('Answer:') ? 'Answer: ' + String.fromCharCode(65 + correctIndex) + '.' : 'Correct: ' + String.fromCharCode(65 + correctIndex) + '.';
       }
     }
