@@ -547,7 +547,8 @@ function mark(i,j){
     if(k===q.a) b.classList.add('right'); else if(k===j) b.classList.add('wrong');
   });
   var e=document.getElementById('e'+i);
-  e.innerHTML='<span class="v" style="color:'+(j===q.a?'var(--ok)':'var(--bad)')+'">'+(j===q.a?'Correct.':'Incorrect. Correct answer: '+L[q.a]+'.')+'</span> '+q.e;
+  var correctLabel=c.querySelector('.opt[data-o="'+q.a+'"] .l').textContent.replace(/\\.$/,'');
+  e.innerHTML='<span class="v" style="color:'+(j===q.a?'var(--ok)':'var(--bad)')+'">'+(j===q.a?'Correct.':'Incorrect. Correct answer: '+correctLabel+'.')+'</span> '+q.e;
   e.classList.add('show');
 }
 function stats(){
