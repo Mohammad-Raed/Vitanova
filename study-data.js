@@ -678,5 +678,19 @@ window.VitanovaLectures = [
     "description": "Practice 363 questions across Lectures 1–6, core concepts, and past-paper sources. Save questions to your Vitanova revision list.",
     "file": "immunology-midterm-practice.html",
     "icon": "🧬"
+  },
+  {
+    "id": "immunology-mid-summary",
+    "system": "Immunology",
+    "exam": "Midterm",
+    "subject": "Immunology",
+    "category": "immunology-mid",
+    "lectureLabel": "Midterm Summary",
+    "order": 0,
+    "title": "Immunology Midterm Summary",
+    "description": "High-yield recall sheet covering cells, pathways, diseases, HLA, and medications across the 11 Immunology pages.",
+    "file": "Immunology-Midterm-Summary.html",
+    "standalone": true,
+    "icon": "🧬"
   }
 ];
