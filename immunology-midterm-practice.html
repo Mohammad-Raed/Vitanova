@@ -71,7 +71,7 @@ ${tile("Unanswered",(n-ans)+" left","Only what you haven’t tried","start({set:
 function prac(){const n=ord.length,done=ord.filter(x=>S.ans[x]).length,ok=ord.filter(x=>st(x)=="ok").length;
 const sel=(id,opts,v)=>`<select onchange="${id}">${opts.map(([a,b])=>`<option value="${a}"${a==v?" selected":""}>${b}</option>`).join("")}</select>`;
 let h=`<main><div class="w"><h1 style="font-size:2.6rem;margin:28px 0 16px">Immunology Midterm</h1><div class="card"><div class="row">
-<label>Lecture${sel("f.lec=+this.value;refilter()",[[0,"All lectures"],...[1,2,3,4,5,6].map(l=>[l,"Lecture "+l+" · "+LN[l]])],f.lec)}</label>
+<label>Lecture${sel("f.lec=+this.value;f.set='all';refilter()",[[0,"All lectures"],...[1,2,3,4,5,6].map(l=>[l,"Lecture "+l+" · "+LN[l]])],f.lec)}</label>
 <label>Source${sel("f.src=this.value;refilter()",[["","All sources"],...Object.keys(SRC).map(s=>[s,s+" ("+QUIZ_DATA.filter(d=>d[1]==s).length+")"])],f.src)}</label>
 <label>Practice set${sel("chooseSet(this.value)",[["all","All questions"],["un","Unanswered"],["bad","Incorrect"],["good","Correct"],["bm","Bookmarked"]],f.set)}</label>
 <button class="btn" onclick="S.shuf=!S.shuf;save();refilter()">${S.shuf?"Shuffle: on":"Shuffle questions"}</button></div>
