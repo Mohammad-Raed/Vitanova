@@ -17,7 +17,7 @@
     button.title = saved ? 'Remove this bookmark' : 'Save this question for mixed revision';
   }
   const optionSelector = 'button.o, .qt ~ button.opt, .qcard button.opt';
-  const immunologyLecturePage = /^Immunology-Midterm-Lecture-(?:[2-9]|10|11)(?:-|\\.)/i.test(decodeURIComponent(location.pathname.split('/').pop() || ''));
+  const immunologyLecturePage = /^Immunology-Midterm-Lecture-(?:[2-9]|10|11)(?:-|\.)/i.test(decodeURIComponent(location.pathname.split('/').pop() || ''));
   function shuffleQuizOptions(block) {
     if (!immunologyLecturePage || !block) return;
     const buttons = [...block.querySelectorAll(optionSelector)];
@@ -40,8 +40,8 @@
       const labelNode = button.querySelector('.l');
       if (labelNode) labelNode.textContent = letter + (labelNode.textContent.includes('.') ? '.' : '');
       else if (button.matches('button.o')) {
-        const prefix = button.textContent.match(/^\\s*[A-Z]([.)])\\s*/);
-        if (prefix) button.textContent = letter + prefix[1] + ' ' + button.textContent.replace(/^\\s*[A-Z][.)]\\s*/, '');
+        const prefix = button.textContent.match(/^\s*[A-Z]([.)])\s*/);
+        if (prefix) button.textContent = letter + prefix[1] + ' ' + button.textContent.replace(/^\s*[A-Z][.)]\s*/, '');
       }
       fragment.append(button);
     });
