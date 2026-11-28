@@ -52,8 +52,8 @@ const st=i=>S.ans[i]?(S.ans[i].ok?"ok":"no"):"";
 const ids=()=>QUIZ_DATA.map((_,i)=>i).filter(i=>(!f.lec||QUIZ_DATA[i][0]==f.lec)&&(!f.src||QUIZ_DATA[i][1]==f.src)&&({all:1,un:!S.ans[i],bad:st(i)=="no",good:st(i)=="ok",bm:S.bm[i]})[f.set]);
 function th(){S.theme=S.theme=="dark"?"light":"dark";document.documentElement.dataset.theme=S.theme;save()}
 function go(v){v=="home"?home():prac()}
-function start(o,resume){f=Object.assign({lec:0,src:"",set:"all"},o);ord=ids();if(S.shuf)ord=sh(ord);cur=resume?Math.max(0,ord.indexOf(S.last)):0;prac()}
-function refilter(){ord=ids();if(S.shuf)ord=sh(ord);cur=0;prac()}
+function start(o,resume){f=Object.assign({lec:0,src:"",set:"all"},o);ord=ids();if(f.set==="bad"||f.set==="bm")ord.forEach(i=>{delete S.ans[i]});if(S.shuf)ord=sh(ord);cur=resume?Math.max(0,ord.indexOf(S.last)):0;if(f.set==="bad"||f.set==="bm")save();prac()}
+function refilter(resetSet=false){ord=ids();if(resetSet&&(f.set==="bad"||f.set==="bm"))ord.forEach(i=>{delete S.ans[i]});if(S.shuf)ord=sh(ord);cur=0;if(resetSet)save();prac()}function chooseSet(value){f.set=value;refilter(true)}
 const cnt=(fn)=>QUIZ_DATA.filter(fn).length;
 function home(){const n=QUIZ_DATA.length,ans=Object.keys(S.ans).length,ok=Object.values(S.ans).filter(a=>a.ok).length,bad=ans-ok,bm=Object.keys(S.bm).filter(k=>S.bm[k]).length;
 const tile=(l,t,s,a,pct)=>`<button class="card tile" onclick="${a}"><div class="lab" style="margin:0">${l}</div><b>${t}</b><span class="mu">${s}</span>${pct==null?"":`<div class="bar"><i style="width:${pct}%"></i></div>`}</button>`;
@@ -73,7 +73,7 @@ const sel=(id,opts,v)=>`<select onchange="${id}">${opts.map(([a,b])=>`<option va
 let h=`<main><div class="w"><h1 style="font-size:2.6rem;margin:28px 0 16px">Immunology Midterm</h1><div class="card"><div class="row">
 <label>Lecture${sel("f.lec=+this.value;refilter()",[[0,"All lectures"],...[1,2,3,4,5,6].map(l=>[l,"Lecture "+l+" · "+LN[l]])],f.lec)}</label>
 <label>Source${sel("f.src=this.value;refilter()",[["","All sources"],...Object.keys(SRC).map(s=>[s,s+" ("+QUIZ_DATA.filter(d=>d[1]==s).length+")"])],f.src)}</label>
-<label>Practice set${sel("f.set=this.value;refilter()",[["all","All questions"],["un","Unanswered"],["bad","Incorrect"],["good","Correct"],["bm","Bookmarked"]],f.set)}</label>
+<label>Practice set${sel("chooseSet(this.value)",[["all","All questions"],["un","Unanswered"],["bad","Incorrect"],["good","Correct"],["bm","Bookmarked"]],f.set)}</label>
 <button class="btn" onclick="S.shuf=!S.shuf;save();refilter()">${S.shuf?"Shuffle: on":"Shuffle questions"}</button></div>
 <div class="stat"><span>${ok} correct · ${done} / ${n} answered</span><span>${Object.keys(S.bm).filter(k=>S.bm[k]).length} bookmarked</span></div><div class="bar"><i style="width:${n?done/n*100:0}%"></i></div></div>`;
 if(!n){A.innerHTML=h+`<div class="card" style="margin-top:16px">No questions match these filters.</div></div></main>`;return}
