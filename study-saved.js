@@ -145,12 +145,12 @@
     }
     host.querySelector('#vn-saved-mode').addEventListener('change',e=>{mode=e.target.value;order=[];optionOrders.clear();if(mode==='mistakes')capture();draw();});
     if(papers){
-      host.querySelector('#vn-past-source').addEventListener('change',e=>{filters.source=e.target.value;draw();});
-      for(const field of ['batch','year'])host.querySelector('#vn-past-'+field)?.addEventListener('change',e=>{filters[field]=e.target.value;draw();});
-      host.querySelector('#vn-past-search').addEventListener('input',e=>{filters.query=e.target.value;draw();});
-      host.querySelector('.vn-past-subjects').addEventListener('change',e=>{if(e.target.type!=='checkbox')return;e.target.checked?chosenSubjects.add(e.target.value):chosenSubjects.delete(e.target.value);draw();});
-      for(const [id,all]of [['vn-past-all',true],['vn-past-none',false]])host.querySelector('#'+id).addEventListener('click',()=>{chosenSubjects.clear();host.querySelectorAll('.vn-past-subjects input').forEach(c=>{c.checked=all;if(all)chosenSubjects.add(c.value);});draw();});
-    }else for(const [name,selector]of [['system','#vn-saved-system'],['subject','#vn-saved-filter'],['lecture','#vn-saved-lecture']])host.querySelector(selector).addEventListener('change',e=>{filters[name]=e.target.value;order=[];draw();});
+      host.querySelector('#vn-past-source').addEventListener('change',e=>{filters.source=e.target.value;optionOrders.clear();draw();});
+      for(const field of ['batch','year'])host.querySelector('#vn-past-'+field)?.addEventListener('change',e=>{filters[field]=e.target.value;optionOrders.clear();draw();});
+      host.querySelector('#vn-past-search').addEventListener('input',e=>{filters.query=e.target.value;optionOrders.clear();draw();});
+      host.querySelector('.vn-past-subjects').addEventListener('change',e=>{if(e.target.type!=='checkbox')return;e.target.checked?chosenSubjects.add(e.target.value):chosenSubjects.delete(e.target.value);optionOrders.clear();draw();});
+      for(const [id,all]of [['vn-past-all',true],['vn-past-none',false]])host.querySelector('#'+id).addEventListener('click',()=>{chosenSubjects.clear();host.querySelectorAll('.vn-past-subjects input').forEach(c=>{c.checked=all;if(all)chosenSubjects.add(c.value);});optionOrders.clear();draw();});
+    }else for(const [name,selector]of [['system','#vn-saved-system'],['subject','#vn-saved-filter'],['lecture','#vn-saved-lecture']])host.querySelector(selector).addEventListener('change',e=>{filters[name]=e.target.value;order=[];optionOrders.clear();draw();});
     host.querySelector('#vn-saved-reset').addEventListener('click',()=>{responses[mode].clear();order=[];optionOrders.clear();if(mode==='mistakes')capture();draw();});
     host.querySelector('#vn-saved-remove-set')?.addEventListener('click',()=>{
       if(mode!=='saved')return;
